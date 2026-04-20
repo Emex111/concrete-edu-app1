@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Learn Concrete — Interactive Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --teal:#B09500;--teal-light:#FAF4C0;--teal-dark:#6B5A00;
+    --amber:#EF9F27;--amber-light:#FAEEDA;
+    --coral:#D85A30;--coral-light:#FAECE7;
+    --blue:#378ADD;--blue-light:#E6F1FB;
+    --con:#EDD96A;--con-mid:#E8CF4A;--con-dark:#1A1A18;
+    --gray-100:#F8F6E8;--gray-200:#EDE9CC;--gray-400:#9E9E9A;--gray-700:#3C3C3A;--gray-900:#1A1A18;
+    --bg:#FDFBEE;--surface:#FFFFFF;--border:rgba(0,0,0,0.1);
+    --radius:12px;--radius-sm:8px;
+    --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);font-family:var(--font-body);color:var(--gray-900);min-height:100vh}
+
+  /* ── LAYOUT ── */
+  .shell{display:grid;grid-template-columns:1fr 130px;min-height:100vh;max-width:960px;margin:0 auto;padding:0 16px;gap:16px}
+  @media(max-width:700px){.shell{grid-template-columns:1fr}.guide-col{order:-1}}
+
+  /* ── TOP NAV ── */
+  .topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:20px 0 8px}
+  .logo{font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--gray-900);display:flex;align-items:center;gap:8px}
+  .logo-dot{width:10px;height:10px;border-radius:50%;background:var(--con)}
+  .progress-pills{display:flex;gap:6px}
+  .pill{width:32px;height:6px;border-radius:3px;background:var(--gray-200);transition:background .3s,width .3s}
+  .pill.done{background:var(--con-mid)}
+  .pill.active{background:var(--con);width:48px}
+
+  /* ── MAIN CONTENT ── */
+  .content-col{padding:24px 0 48px}
+  .module{display:none;animation:fadeIn .35s ease}
+  .module.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .module-badge{display:inline-block;font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--con-dark);background:var(--con);padding:4px 10px;border-radius:20px;margin-bottom:12px}
+  .module-title{font-family:var(--font-head);font-size:28px;font-weight:700;line-height:1.2;color:var(--gray-900);margin-bottom:6px}
+  .module-sub{font-size:15px;color:var(--gray-400);margin-bottom:24px;line-height:1.6}
+
+  /* ── CARDS ── */
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:box-shadow .2s,transform .2s;cursor:default}
+  .card:hover{box-shadow:0 4px 16px rgba(0,0,0,.07);transform:translateY(-2px)}
+  .card-icon{width:36px;height:36px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+  .card h3{font-family:var(--font-head);font-size:14px;font-weight:600;margin-bottom:6px}
+  .card p{font-size:13px;color:var(--gray-400);line-height:1.65}
+  .teal-card .card-icon{background:var(--teal-light)}
+  .amber-card .card-icon{background:var(--amber-light)}
+  .blue-card .card-icon{background:var(--blue-light)}
+  .coral-card .card-icon{background:var(--coral-light)}
+
+  /* ── VAULT SIMULATOR ── */
+  .vault-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+  .vault-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--gray-100)}
+  .vault-head h4{font-family:var(--font-head);font-size:14px;font-weight:600}
+  .vault-badge{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:var(--con);color:var(--con-dark)}
+  .vault-body{padding:18px}
+  .sim-label{font-size:13px;font-weight:500;color:var(--gray-700);margin-bottom:8px}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .slider-row input[type=range]{flex:1;-webkit-appearance:none;height:5px;border-radius:3px;background:var(--gray-200);outline:none}
+  .slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--con-mid);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .slider-val{font-size:15px;font-weight:600;font-family:var(--font-head);min-width:80px;text-align:right;color:var(--gray-900)}
+  .asset-btns{display:flex;gap:8px;margin-bottom:20px}
+  .asset-btn{padding:6px 16px;border-radius:20px;border:1.5px solid var(--border);background:transparent;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;color:var(--gray-700);transition:all .2s}
+  .asset-btn.active{border-color:var(--con-mid);background:var(--con);color:var(--con-dark)}
+  .flow-diagram{display:grid;grid-template-columns:1fr 20px 1fr 20px 1fr;align-items:center;gap:4px;margin-bottom:18px}
+  .flow-node{background:var(--gray-100);border-radius:var(--radius-sm);padding:10px;text-align:center;border:1px solid var(--border)}
+  .flow-node.active{background:var(--con);border-color:var(--con-mid)}
+  .flow-node span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-400);margin-bottom:4px}
+  .flow-node strong{font-size:13px;font-weight:600;font-family:var(--font-head);color:var(--gray-900)}
+  .flow-node.active strong{color:var(--con-dark)}
+  .flow-arrow{text-align:center;font-size:14px;color:var(--gray-400)}
+  .yield-bar{background:var(--con);border-radius:var(--radius-sm);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+  .yield-bar span{font-size:13px;color:var(--con-dark);font-weight:500}
+  .yield-bar strong{font-size:22px;font-weight:700;font-family:var(--font-head);color:var(--con-dark)}
+
+  /* ── HOW IT WORKS STEPS ── */
+  .steps-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+  .step-row{display:flex;gap:16px;padding:16px 18px;border-bottom:1px solid var(--border);transition:background .2s}
+  .step-row:last-child{border-bottom:none}
+  .step-row:hover{background:var(--gray-100)}
+  .step-num{width:30px;height:30px;min-width:30px;border-radius:50%;background:var(--con);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--con-dark);font-family:var(--font-head)}
+  .step-content h4{font-family:var(--font-head);font-size:14px;font-weight:600;margin-bottom:5px;color:var(--gray-900)}
+  .step-content p{font-size:13px;color:var(--gray-400);line-height:1.65}
+
+  /* ── BENEFITS ── */
+  .benefit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .benefit-card{padding:16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);transition:transform .2s,box-shadow .2s}
+  .benefit-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.07)}
+  .b-tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;display:inline-block;margin-bottom:10px;letter-spacing:.04em}
+  .benefit-card h4{font-family:var(--font-head);font-size:14px;font-weight:600;margin-bottom:6px}
+  .benefit-card p{font-size:13px;color:var(--gray-400);line-height:1.6}
+  .uc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .uc-card{padding:14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--gray-100)}
+  .uc-title{font-family:var(--font-head);font-size:13px;font-weight:600;margin-bottom:5px}
+  .uc-desc{font-size:12px;color:var(--gray-400);line-height:1.6}
+
+  /* ── QUIZ ── */
+  .quiz-question{margin-bottom:28px}
+  .quiz-question h4{font-family:var(--font-head);font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.5}
+  .q-num{display:inline-block;background:var(--con);color:var(--con-dark);font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-right:6px}
+  .quiz-opt{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);margin-bottom:8px;cursor:pointer;font-size:14px;color:var(--gray-700);transition:all .2s;background:var(--surface)}
+  .quiz-opt:hover{background:var(--gray-100);border-color:var(--gray-200)}
+  .quiz-opt.selected{border-color:var(--con-mid);background:var(--con);color:var(--con-dark)}
+  .quiz-opt.correct{border-color:#B09500;background:var(--con)}
+  .quiz-opt.wrong{border-color:#E24B4A;background:#FCEBEB;color:#A32D2D}
+  .quiz-opt .radio{width:16px;height:16px;min-width:16px;border-radius:50%;border:2px solid currentColor;margin-top:2px;display:flex;align-items:center;justify-content:center}
+  .quiz-opt.selected .radio::after,.quiz-opt.correct .radio::after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+  .feedback-box{padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;line-height:1.6;margin-top:4px}
+  .feedback-box.ok{background:var(--con);color:var(--con-dark)}
+  .feedback-box.no{background:#FCEBEB;color:#A32D2D}
+  .score-screen{text-align:center;padding:24px 0}
+  .score-big{font-family:var(--font-head);font-size:64px;font-weight:700;color:var(--con-dark);line-height:1}
+  .score-of{font-size:14px;color:var(--gray-400);margin-top:4px;margin-bottom:16px}
+  .score-msg{font-size:16px;font-family:var(--font-head);font-weight:600;color:var(--gray-900);margin-bottom:24px}
+  .score-stars{font-size:28px;margin-bottom:12px;letter-spacing:4px}
+
+  /* ── NAVIGATION ── */
+  .nav-bar{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);font-family:var(--font-body);font-size:14px;font-weight:500;cursor:pointer;color:var(--gray-700);transition:all .2s}
+  .btn:hover{background:var(--gray-100);border-color:var(--gray-200)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.primary{background:var(--con);color:var(--con-dark);border-color:var(--con-mid)}
+  .btn.primary:hover{background:var(--con-mid);border-color:var(--con-dark)}
+  .btn.outline-teal{border-color:var(--con-mid);color:var(--con-dark)}
+  .btn.outline-teal:hover{background:var(--con)}
+  .step-info{font-size:13px;color:var(--gray-400);font-weight:500}
+
+  /* ── GUIDE COLUMN ── */
+  .guide-col{padding:24px 0;display:flex;flex-direction:column;align-items:center;position:sticky;top:20px;align-self:start}
+  .mascot-wrap{position:relative;margin-bottom:0}
+  .speech-bubble{background:var(--surface);border:1.5px solid var(--con-mid);border-radius:12px;padding:10px;font-size:11px;line-height:1.5;color:var(--gray-700);max-width:120px;position:relative;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:opacity .4s,transform .4s}
+  .speech-bubble::after{content:'';position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--con-mid)}
+  .speech-bubble::before{content:'';position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--surface);z-index:1}
+  .speech-bubble strong{display:block;font-family:var(--font-head);font-size:11px;color:var(--con-dark);margin-bottom:3px;font-weight:600}
+  .mascot-svg{display:block;margin:0 auto;animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  /* ── HIGHLIGHT BANNER ── */
+  .info-banner{display:flex;align-items:flex-start;gap:12px;background:var(--con);border:1px solid var(--con-mid);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:20px;font-size:13px;color:var(--con-dark);line-height:1.6}
+  .info-banner-icon{font-size:16px;margin-top:1px}
+
+  /* ── MISC ── */
+  .divider{height:1px;background:var(--border);margin:24px 0}
+  .section-head{font-family:var(--font-head);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-400);margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>Learn Concrete</div>
+    <div class="progress-pills" id="pills"></div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-col">
+
+    <!-- MODULE 0: WHAT IS CONCRETE -->
+    <div class="module active" id="mod0">
+      <div class="module-badge">Module 1 of 5</div>
+      <div class="module-title">What is Concrete?</div>
+      <div class="module-sub">Your starting point — understand the protocol, who built it, and what problem it solves in DeFi.</div>
+      <div class="info-banner"><span class="info-banner-icon">ℹ</span><span>Concrete is built by Blueprint Finance and has raised $17M from Polychain Capital, YZi Labs (Binance Labs), and VanEck.</span></div>
+      <div class="card-grid">
+        <div class="card teal-card"><div class="card-icon">◈</div><h3>On-chain yield infrastructure</h3><p>Concrete automates how your crypto earns yield across multiple DeFi strategies — no manual management needed.</p></div>
+        <div class="card amber-card"><div class="card-icon">⬡</div><h3>Liquidation protection</h3><p>Quantitative models monitor your loans and deploy capital before your position gets liquidated.</p></div>
+        <div class="card blue-card"><div class="card-icon">⬟</div><h3>Three core products</h3><p><strong>Earn</strong> — automated vaults.<br><strong>Borrow</strong> — cross-protocol loans.<br><strong>Protect</strong> — liquidation safety net.</p></div>
+        <div class="card coral-card"><div class="card-icon">◉</div><h3>Multi-chain coverage</h3><p>Deployed across 5+ chains including Ethereum. Blueprint also runs Glow Finance on Solana.</p></div>
+      </div>
+      <div class="info-banner" style="background:var(--amber-light);border-color:rgba(239,159,39,.25);color:#633806">
+        <span class="info-banner-icon">★</span>
+        <span>At its all-time high, Concrete surpassed <strong>$1 billion in Total Value Locked (TVL)</strong> — a key measure of trust in a DeFi protocol.</span>
+      </div>    </div>
+
+    <!-- MODULE 1: THE VAULT -->
+    <div class="module" id="mod1">
+      <div class="module-badge">Module 2 of 5</div>
+      <div class="module-title">The Concrete vault</div>
+      <div class="module-sub">Try the simulator below — adjust your deposit and pick an asset to see how the vault works in real time.</div>
+      <div class="vault-box">
+        <div class="vault-head"><h4>Concrete Earn — vault simulator</h4><span class="vault-badge">ERC-4626</span></div>
+        <div class="vault-body">
+          <div class="sim-label">Choose your asset</div>
+          <div class="asset-btns">
+            <button class="asset-btn active" onclick="setAsset('ETH',8,this)">ETH</button>
+            <button class="asset-btn" onclick="setAsset('USDT',11,this)">USDT</button>
+            <button class="asset-btn" onclick="setAsset('USDC',10,this)">USDC</button>
+            <button class="asset-btn" onclick="setAsset('BTC',7,this)">BTC</button>
+          </div>
+          <div class="sim-label">Deposit amount</div>
+          <div class="slider-row">
+            <input type="range" min="100" max="20000" step="100" value="1000" id="slider" oninput="updateVault()">
+            <span class="slider-val" id="sliderVal">$1,000</span>
+          </div>
+          <div class="flow-diagram">
+            <div class="flow-node"><span>Your deposit</span><strong id="flowDeposit">$1,000</strong></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node active"><span>Vault token</span><strong id="flowToken">ctETH</strong></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><span>DeFi strategies</span><strong>Aave + Silo</strong></div>
+          </div>
+          <div class="yield-bar">
+            <span>Estimated yearly yield (<span id="aprTxt">8% APR</span>)</span>
+            <strong id="yieldAmt">+$80.00</strong>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--gray-400);line-height:1.7">When you deposit, Concrete issues a vault token (e.g., ctETH) representing your share of the pool. The protocol then automatically routes capital to the highest-yielding strategies across Aave, Radiant, Silo, and Compound — rebalancing continuously without any action from you.</p>
+    </div>
+
+    <!-- MODULE 2: HOW IT WORKS -->
+    <div class="module" id="mod2">
+      <div class="module-badge">Module 3 of 5</div>
+      <div class="module-title">How it works</div>
+      <div class="module-sub">Follow the five steps that describe the full lifecycle of interacting with Concrete — from deposit to withdrawal.</div>
+      <div class="steps-list">
+        <div class="step-row"><div class="step-num">1</div><div class="step-content"><h4>Deposit once</h4><p>Deposit any supported asset (ETH, USDT, BTC, stablecoins) into a Concrete vault. You instantly receive a vault token representing your share of the pool.</p></div></div>
+        <div class="step-row"><div class="step-num">2</div><div class="step-content"><h4>Automation engine activates</h4><p>Concrete's quantitative engine scans all connected lending markets, selects the optimal allocation, and routes your assets — all in real time without your input.</p></div></div>
+        <div class="step-row"><div class="step-num">3</div><div class="step-content"><h4>Yield compounds daily</h4><p>Interest from every lending protocol is harvested and compounded back into the vault. NAV (net asset value) is updated daily with transparent on-chain reporting.</p></div></div>
+        <div class="step-row"><div class="step-num">4</div><div class="step-content"><h4>Borrow with protection</h4><p>If you use Concrete Borrow, the Protect layer monitors your LTV ratio. If collateral drops, Concrete deploys capital in tranches before liquidation happens.</p></div></div>
+        <div class="step-row"><div class="step-num">5</div><div class="step-content"><h4>Withdraw on your terms</h4><p>Request a withdrawal anytime. Concrete supports async withdrawals for flexible liquidity — your vault token is burned and underlying assets returned to your wallet.</p></div></div>
+      </div>
+      <div class="info-banner">
+        <span class="info-banner-icon">ℹ</span>
+        <span>Concrete also covers gas fees when you initiate loans through the Borrow product — saving you money on every interaction.</span>
+      </div>
+    </div>
+
+    <!-- MODULE 3: BENEFITS & USE CASES -->
+    <div class="module" id="mod3">
+      <div class="module-badge">Module 4 of 5</div>
+      <div class="module-title">Benefits and use cases</div>
+      <div class="module-sub">Concrete serves different types of users — from passive earners to institutional asset managers. Here's who benefits and how.</div>
+      <div class="section-head">Key benefits</div>
+      <div class="benefit-grid">
+        <div class="benefit-card"><span class="b-tag" style="background:var(--teal-light);color:var(--teal-dark)">Earn</span><h4>Set-and-forget yield</h4><p>Deposit once. Concrete routes your capital to the best strategies 24/7 with no manual rebalancing.</p></div>
+        <div class="benefit-card"><span class="b-tag" style="background:var(--amber-light);color:#633806">Protect</span><h4>No more liquidations</h4><p>The probability engine deploys funds before your position hits the threshold — giving you a safety buffer.</p></div>
+        <div class="benefit-card"><span class="b-tag" style="background:var(--blue-light);color:#185FA5">Borrow</span><h4>Gas fees covered</h4><p>Concrete absorbs gas fees when you initiate loans through the protocol — a unique perk in DeFi.</p></div>
+        <div class="benefit-card"><span class="b-tag" style="background:var(--coral-light);color:#712B13">Multi-chain</span><h4>Cross-chain reach</h4><p>Access DeFi opportunities across Ethereum, Solana (via Glow Finance), and 3+ more networks.</p></div>
+      </div>
+      <div class="section-head">Use cases</div>
+      <div class="uc-grid">
+        <div class="uc-card"><div class="uc-title">🧑 Casual user</div><div class="uc-desc">Earn optimized stablecoin yield on idle USDT without navigating multiple protocols manually.</div></div>
+        <div class="uc-card"><div class="uc-title">📈 Leveraged borrower</div><div class="uc-desc">Take DeFi loans confidently with Concrete Protect watching your back if markets turn volatile.</div></div>
+        <div class="uc-card"><div class="uc-title">🏦 Institution</div><div class="uc-desc">Institutional-grade vault infrastructure integrated with Binance Wallet, Figment, and leading custodians.</div></div>
+        <div class="uc-card"><div class="uc-title">🛠 Builder</div><div class="uc-desc">Integrate Concrete's ERC-4626 vaults and modular strategy architecture into your own DeFi product.</div></div>
+      </div>
+    </div>
+
+    <!-- MODULE 4: QUIZ -->
+    <div class="module" id="mod4">
+      <div class="module-badge">Module 5 of 5 — Quiz</div>
+      <div class="module-title">Test your knowledge</div>
+      <div class="module-sub">4 questions. Answer all of them, then submit to see your score.</div>
+      <div id="quizBody"></div>
+      <div id="scoreScreen" class="score-screen" style="display:none">
+        <div class="score-stars" id="scoreStars">⭐⭐⭐⭐</div>
+        <div class="score-big" id="scoreBig">4</div>
+        <div class="score-of">out of 4 correct</div>
+        <div class="score-msg" id="scoreMsg">Perfect! You are Concrete-certified.</div>
+        <button class="btn primary" style="margin:0 auto" onclick="restartQuiz()">Try again</button>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div class="nav-bar">
+      <button class="btn" id="prevBtn" onclick="navigate(-1)" disabled>← Back</button>
+      <span class="step-info" id="stepInfo">Step 1 of 5</span>
+      <button class="btn primary" id="nextBtn" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- GUIDE COLUMN -->
+  <div class="guide-col">
+    <div class="speech-bubble" id="bubble">
+      <strong>Hey, I'm Clay!</strong>
+      <span id="bubbleText">Welcome! I'll guide you through everything you need to know about Concrete Protocol. Let's go!</span>
+    </div>
+
+    <!-- MOAI STONE MASCOT SVG -->
+    <svg class="mascot-svg" width="100" height="130" viewBox="0 0 150 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- stone speckle texture dots -->
+      <circle cx="58" cy="68" r="1.5" fill="#9E9E9A" opacity="0.5"/>
+      <circle cx="92" cy="80" r="1.2" fill="#9E9E9A" opacity="0.4"/>
+      <circle cx="65" cy="110" r="1.4" fill="#9E9E9A" opacity="0.45"/>
+      <circle cx="88" cy="130" r="1.3" fill="#9E9E9A" opacity="0.4"/>
+      <circle cx="55" cy="148" r="1.5" fill="#9E9E9A" opacity="0.35"/>
+      <circle cx="100" cy="105" r="1.2" fill="#9E9E9A" opacity="0.4"/>
+      <circle cx="72" cy="170" r="1.3" fill="#9E9E9A" opacity="0.35"/>
+      <circle cx="107" cy="160" r="1.1" fill="#9E9E9A" opacity="0.3"/>
+
+      <!-- base platform (ahu) -->
+      <rect x="18" y="183" width="114" height="22" rx="5" fill="#7A7A76" stroke="#444441" stroke-width="2.5"/>
+      <rect x="26" y="189" width="98" height="10" rx="3" fill="#5F5E5A" opacity="0.5"/>
+
+      <!-- torso / body block -->
+      <path d="M38 120 Q34 183 36 183 L114 183 Q116 183 112 120 Z" fill="#B4B2A9" stroke="#444441" stroke-width="2.5"/>
+      <!-- torso center line subtle -->
+      <line x1="75" y1="130" x2="75" y2="178" stroke="#9E9E9A" stroke-width="1" opacity="0.5"/>
+      <!-- arm fold lines on torso -->
+      <path d="M52 138 Q62 148 52 160" stroke="#9E9E9A" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+      <path d="M98 138 Q88 148 98 160" stroke="#9E9E9A" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+      <!-- neck -->
+      <rect x="56" y="106" width="38" height="20" rx="4" fill="#B4B2A9" stroke="#444441" stroke-width="2.5"/>
+
+      <!-- head — tall elongated moai shape -->
+      <path d="M30 100 Q28 38 48 18 Q62 6 75 6 Q88 6 102 18 Q122 38 120 100 Q118 120 75 122 Q32 120 30 100 Z" fill="#D3D1C7" stroke="#444441" stroke-width="3"/>
+
+      <!-- ear left -->
+      <path d="M30 72 Q18 76 20 92 Q22 104 32 102" fill="#C4C2BA" stroke="#444441" stroke-width="2.5"/>
+      <!-- ear right -->
+      <path d="M120 72 Q132 76 130 92 Q128 104 118 102" fill="#C4C2BA" stroke="#444441" stroke-width="2.5"/>
+
+      <!-- heavy brow ridge — the defining moai feature -->
+      <path d="M36 68 Q75 56 114 68 Q114 80 75 78 Q36 80 36 68 Z" fill="#9E9E9A" stroke="#444441" stroke-width="2.5"/>
+      <!-- brow shadow under ridge -->
+      <path d="M40 78 Q75 72 110 78" stroke="#5F5E5A" stroke-width="1.5" fill="none" opacity="0.5"/>
+
+      <!-- deep-set eye shadow sockets -->
+      <ellipse cx="58" cy="88" rx="14" ry="10" fill="#5F5E5A" opacity="0.3"/>
+      <ellipse cx="92" cy="88" rx="14" ry="10" fill="#5F5E5A" opacity="0.3"/>
+      <!-- straight line eyes -->
+      <line x1="48" y1="88" x2="68" y2="88" stroke="#2C2C2A" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="82" y1="88" x2="102" y2="88" stroke="#2C2C2A" stroke-width="3.5" stroke-linecap="round"/>
+
+      <!-- nose — wide flat moai nose -->
+      <path d="M62 97 Q68 92 75 91 Q82 92 88 97 Q86 108 75 109 Q64 108 62 97 Z" fill="#B4B2A9" stroke="#444441" stroke-width="2"/>
+      <!-- nostril left -->
+      <ellipse cx="67" cy="104" rx="4" ry="3" fill="#888780"/>
+      <!-- nostril right -->
+      <ellipse cx="83" cy="104" rx="4" ry="3" fill="#888780"/>
+
+      <!-- mouth — compressed tight moai lips -->
+      <path d="M54 116 Q75 112 96 116" stroke="#444441" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M58 120 Q75 117 92 120" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+      <!-- chin detail -->
+      <path d="M52 115 Q75 124 98 115" stroke="#9E9E9A" stroke-width="1" fill="none" opacity="0.5"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+const TOTAL=5;let cur=0;
+const tips=[
+  {title:"Hey, I'm Clay!",text:"Welcome! I'll guide you through everything about Concrete Protocol. Let's start with the basics!"},
+  {title:"Vault time!",text:"Try the simulator — drag the slider and switch between ETH, USDT, and other assets to see how yield works!"},
+  {title:"Step by step",text:"Follow these 5 steps carefully. The lifecycle shows exactly what happens to your money inside a Concrete vault."},
+  {title:"Benefits + use cases",text:"Think about which use case fits YOU best — passive earner, borrower, or builder?"},
+  {title:"Quiz time!",text:"Answer all 4 questions, then hit Submit. No peeking at the earlier modules! 😄"}
+];
+
+function updateMascot(i){
+  const b=document.getElementById('bubble');
+  b.style.opacity=0;b.style.transform='translateY(-6px)';
+  setTimeout(()=>{
+    document.getElementById('bubbleText').textContent=tips[i].text;
+    b.querySelector('strong').textContent=tips[i].title;
+    b.style.transition='opacity .3s,transform .3s';
+    b.style.opacity=1;b.style.transform='translateY(0)';
+  },200);
+}
+
+function buildPills(){
+  const c=document.getElementById('pills');c.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const d=document.createElement('div');
+    d.className='pill'+(i<cur?' done':i===cur?' active':'');
+    c.appendChild(d);
+  }
+}
+
+function navigate(dir){
+  document.getElementById('mod'+cur).classList.remove('active');
+  cur=Math.max(0,Math.min(TOTAL-1,cur+dir));
+  document.getElementById('mod'+cur).classList.add('active');
+  document.getElementById('prevBtn').disabled=cur===0;
+  document.getElementById('nextBtn').disabled=cur===TOTAL-1;
+  document.getElementById('stepInfo').textContent='Step '+(cur+1)+' of '+TOTAL;
+  buildPills();updateMascot(cur);
+  if(cur===4&&!document.getElementById('quizBody').children.length)buildQuiz();
+}
+
+/* VAULT SIMULATOR */
+let curAsset='ETH',curApr=8;
+function setAsset(name,apr,btn){
+  document.querySelectorAll('.asset-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');curAsset=name;curApr=apr;updateVault();
+}
+function updateVault(){
+  const v=parseInt(document.getElementById('slider').value);
+  document.getElementById('sliderVal').textContent='$'+v.toLocaleString();
+  document.getElementById('flowDeposit').textContent='$'+v.toLocaleString();
+  document.getElementById('flowToken').textContent='ct'+curAsset;
+  document.getElementById('aprTxt').textContent=curApr+'% APR';
+  document.getElementById('yieldAmt').textContent='+$'+(v*curApr/100).toFixed(2);
+}
+
+/* QUIZ */
+const questions=[
+  {q:"What token standard do Concrete vaults follow?",opts:["ERC-20","ERC-721","ERC-4626","ERC-1155"],ans:2,exp:"ERC-4626 is the tokenized vault standard — it makes yield-bearing vault tokens interoperable across the DeFi ecosystem."},
+  {q:"What happens when a borrower's collateral approaches liquidation?",opts:["Position is immediately closed","Concrete deploys capital in tranches to protect the position","The user is charged a penalty fee","Nothing — the user must act manually"],ans:1,exp:"Concrete Protect automatically injects capital in tranches, giving borrowers a buffer and time to respond to market moves."},
+  {q:"Which company built Concrete Protocol?",opts:["Aave Labs","Polychain Capital","Blueprint Finance","Binance Labs"],ans:2,exp:"Blueprint Finance is the core developer of Concrete. They also built Glow Finance on Solana for a parallel multi-chain presence."},
+  {q:"Which of these is NOT one of Concrete's three core products?",opts:["Concrete Earn","Concrete Swap","Concrete Borrow","Concrete Protect"],ans:1,exp:"The three core products are Earn, Borrow, and Protect. There is no 'Concrete Swap' — Concrete focuses on yield, lending, and liquidation protection."}
+];
+let answers={},revealed=false;
+
+function buildQuiz(){
+  const body=document.getElementById('quizBody');body.innerHTML='';
+  questions.forEach((q,i)=>{
+    const div=document.createElement('div');div.className='quiz-question';
+    const optsHTML=q.opts.map((o,j)=>`<div class="quiz-opt" id="opt${i}_${j}" onclick="pickOpt(${i},${j})"><div class="radio"></div>${o}</div>`).join('');
+    div.innerHTML=`<h4><span class="q-num">Q${i+1}</span>${q.q}</h4>${optsHTML}<div id="fb${i}" style="display:none"></div>`;
+    body.appendChild(div);
+  });
+  const btn=document.createElement('button');
+  btn.className='btn primary';btn.id='submitBtn';btn.style.marginTop='12px';
+  btn.textContent='Submit answers';btn.onclick=submitQuiz;
+  body.appendChild(btn);
+}
+
+function pickOpt(qi,oi){
+  if(revealed)return;
+  answers[qi]=oi;
+  for(let j=0;j<questions[qi].opts.length;j++){
+    const el=document.getElementById('opt'+qi+'_'+j);
+    el.classList.toggle('selected',j===oi);
+  }
+}
+
+function submitQuiz(){
+  revealed=true;let score=0;
+  questions.forEach((q,i)=>{
+    if(answers[i]===undefined)return;
+    const correct=answers[i]===q.ans;
+    if(correct)score++;
+    for(let j=0;j<q.opts.length;j++){
+      const el=document.getElementById('opt'+i+'_'+j);
+      el.classList.remove('selected');
+      if(j===q.ans)el.classList.add('correct');
+      else if(j===answers[i]&&!correct)el.classList.add('wrong');
+    }
+    const fb=document.getElementById('fb'+i);
+    fb.style.display='block';fb.className='feedback-box '+(correct?'ok':'no');
+    fb.textContent=(correct?'✓ Correct! ':'✗ Incorrect. ')+q.exp;
+  });
+  document.getElementById('submitBtn').remove();
+  document.getElementById('quizBody').style.display='none';
+  const ss=document.getElementById('scoreScreen');ss.style.display='block';
+  document.getElementById('scoreBig').textContent=score;
+  const stars=['','⭐','⭐⭐','⭐⭐⭐','⭐⭐⭐⭐'];
+  document.getElementById('scoreStars').textContent=stars[score]||'';
+  const msgs={4:'Perfect! You are officially Concrete-certified.',3:'Great work! Just one slip — revisit the vault module.',2:'Good start! Review the How It Works section.',1:'Keep going — try the modules again and come back!',0:'No worries — go through the modules and try again!'};
+  document.getElementById('scoreMsg').textContent=msgs[score]||msgs[0];
+  // update mascot
+  const b=document.getElementById('bubble');
+  b.querySelector('strong').textContent=score===4?'Nailed it!':'Nice try!';
+  document.getElementById('bubbleText').textContent=score>=3?'Amazing! You really know Concrete well. Go explore the real app at concrete.xyz!':'Don\'t worry — revisit the earlier modules and try the quiz again. You\'ve got this!';
+  document.getElementById('nextBtn').style.display='none';
+}
+
+function restartQuiz(){
+  answers={};revealed=false;
+  document.getElementById('scoreScreen').style.display='none';
+  document.getElementById('quizBody').innerHTML='';
+  document.getElementById('nextBtn').style.display='';
+  buildQuiz();updateMascot(4);
+}
+
+buildPills();
+</script>
+</body>
+</html>
